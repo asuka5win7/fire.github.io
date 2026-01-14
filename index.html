@@ -1,90 +1,290 @@
 <!DOCTYPE html>
-<html>
+<html lang="ja">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Progate</title>
-  <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">
+  <title>Cosmo Blaster - シューティングゲーム</title>
   <link rel="stylesheet" type="text/css" href="stylesheet.css">
 </head>
 <body>
-  <header>
-    <div class="container">
-      <div class="header-left">
-        <img class="logo" src="https://prog-8.com/images/html/advanced/main_logo.png">
+  <main class="page">
+    <section class="intro">
+      <p class="eyebrow">HTML/CSS/JavaScriptで作る</p>
+      <h1>Cosmo Blaster</h1>
+      <p class="lead">シンプルな操作で遊べる横スクロール風シューティングです。宇宙船を操作して、迫りくるドローンを撃ち落としましょう。</p>
+      <ul class="instructions">
+        <li><span>移動:</span> WASD / 矢印キー</li>
+        <li><span>ショット:</span> Space</li>
+        <li><span>スタート:</span> STARTボタン</li>
+      </ul>
+      <div class="controls">
+        <button class="btn" id="startButton" type="button">START</button>
+        <button class="btn secondary" id="pauseButton" type="button">PAUSE</button>
       </div>
-      <span class="fa fa-bars menu-icon"></span>
-      <div class="header-right">
-        <a href="#">レッスン</a>
-        <a href="#">新規登録</a>
-        <a href="#" class="login">ログイン</a>
-      </div>
-    </div>
-  </header>
-  <div class="top-wrapper">
-    <div class="container">
-      <h1>LEARN TO CODE.<br>LEARN TO BE CREATIVE.</h1>
-      <p>Progateはオンラインプログラミング学習サービスです。<br>初心者にもやさしいスライドとレッスンで、ウェブサービスを作りながらプログラミングを学んでいきましょう。</p>
-      <div class="btn-wrapper">
-        <a href="#" class="btn signup">新規登録はこちら</a>
-        <p>or</p>
-        <a href="#" class="btn facebook"><span class="fa fa-facebook"></span>Facebookで登録</a>
-        <a href="#" class="btn twitter"><span class="fa fa-twitter"></span>Twitterで登録</a>
-      </div>
-    </div>
-  </div>
-  <div class="lesson-wrapper">
-    <div class="container">
-      <div class="heading">
-        <h2>Learn Where to Get Started!</h2>
-      </div>
-      <div class="lessons">
-        <div class="lesson">
-          <div class="lesson-icon">
-            <img src="https://prog-8.com/images/html/advanced/html.png">
-            <p>HTML & CSS</p>
-          </div>
-          <p class="text-contents">ウェブページの作成に使用される言語です。HTMLとCSSを組み合わせることで、静的なページを作り上げることができます。</p>
+      <div class="scoreboard" aria-live="polite">
+        <div>
+          <p class="label">SCORE</p>
+          <p class="value" id="scoreValue">0</p>
         </div>
-        <div class="lesson">
-          <div class="lesson-icon">
-            <img src="https://prog-8.com/images/html/advanced/jQuery.png">
-            <p>jQuery</p>
-          </div>
-          <p class="text-contents">素敵な動きを手軽に実装できるJavaScriptライブラリです。 アニメーション効果をつけたり、Ajax（エイジャックス）を使って外部ファイルを読み込んだりと色々なことができます。</p>
+        <div>
+          <p class="label">BEST</p>
+          <p class="value" id="bestValue">0</p>
         </div>
-        <div class="lesson">
-          <div class="lesson-icon">
-            <img src="https://prog-8.com/images/html/advanced/ruby.png">
-            <p>Ruby</p>
-          </div>
-          <p class="text-contents">オープンソースの動的なプログラミング言語で、 シンプルさと高い生産性を備えています。大きなWebアプリケーションから小さな日用ツールまで、さまざまなソフトウェアを作ることができます。</p>
-        </div>
-        <div class="lesson">
-          <div class="lesson-icon">
-            <img src="https://prog-8.com/images/html/advanced/php.png">
-            <p>PHP</p>
-          </div>
-          <p class="text-contents">HTMLだけではページの内容を変えることはできません。PHPはHTMLにプログラムを埋め込み、それを可能にします。</p>
+        <div>
+          <p class="label">LIFE</p>
+          <p class="value" id="lifeValue">3</p>
         </div>
       </div>
-      <div class="clear"></div>
-    </div>
-  </div>
-  <div class="message-wrapper">
-    <div class="container">
-      <div class="heading">
-        <h2>さぁ、あなたもProgateでプログラミングを学んでみませんか?</h2>
-        <h3>Let's learn to code, learn to be creative!</h3>
-      </div>
-      <span class="btn message">さっそく開発する</span>
-    </div>
-  </div>
-  <footer>
-    <div class="container">
-      <img src="https://prog-8.com/images/html/advanced/footer_logo.png">
-      <p>Learn to Code, Learn to be Creative.</p>
-    </div>
-  </footer>
+    </section>
+
+    <section class="game-area">
+      <canvas id="gameCanvas" width="720" height="480"></canvas>
+      <div class="status" id="statusText">STARTで出撃！</div>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const scoreValue = document.getElementById("scoreValue");
+    const bestValue = document.getElementById("bestValue");
+    const lifeValue = document.getElementById("lifeValue");
+    const statusText = document.getElementById("statusText");
+    const startButton = document.getElementById("startButton");
+    const pauseButton = document.getElementById("pauseButton");
+
+    const state = {
+      player: { x: 120, y: 240, radius: 18, speed: 4 },
+      bullets: [],
+      enemies: [],
+      stars: [],
+      score: 0,
+      best: Number(localStorage.getItem("cosmoBest") || 0),
+      life: 3,
+      playing: false,
+      paused: false,
+      lastShot: 0,
+      lastSpawn: 0,
+    };
+
+    const keys = new Set();
+
+    const createStarfield = () => {
+      state.stars = Array.from({ length: 60 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.5 + 0.5,
+        s: Math.random() * 0.6 + 0.4,
+      }));
+    };
+
+    const resetGame = () => {
+      state.player.x = 120;
+      state.player.y = canvas.height / 2;
+      state.bullets = [];
+      state.enemies = [];
+      state.score = 0;
+      state.life = 3;
+      state.lastShot = 0;
+      state.lastSpawn = 0;
+      statusText.textContent = "出撃中...";
+      updateHud();
+    };
+
+    const updateHud = () => {
+      scoreValue.textContent = state.score;
+      bestValue.textContent = state.best;
+      lifeValue.textContent = state.life;
+    };
+
+    const spawnEnemy = () => {
+      const size = Math.random() * 16 + 18;
+      state.enemies.push({
+        x: canvas.width + size,
+        y: Math.random() * (canvas.height - size * 2) + size,
+        radius: size,
+        speed: Math.random() * 1.5 + 1.5,
+      });
+    };
+
+    const fireBullet = (timestamp) => {
+      if (timestamp - state.lastShot < 180) {
+        return;
+      }
+      state.lastShot = timestamp;
+      state.bullets.push({
+        x: state.player.x + state.player.radius,
+        y: state.player.y,
+        radius: 4,
+        speed: 7,
+      });
+    };
+
+    const handleInput = (timestamp) => {
+      if (keys.has("ArrowUp") || keys.has("w") || keys.has("W")) {
+        state.player.y -= state.player.speed;
+      }
+      if (keys.has("ArrowDown") || keys.has("s") || keys.has("S")) {
+        state.player.y += state.player.speed;
+      }
+      if (keys.has("ArrowLeft") || keys.has("a") || keys.has("A")) {
+        state.player.x -= state.player.speed;
+      }
+      if (keys.has("ArrowRight") || keys.has("d") || keys.has("D")) {
+        state.player.x += state.player.speed;
+      }
+      if (keys.has(" ")) {
+        fireBullet(timestamp);
+      }
+
+      state.player.x = Math.max(40, Math.min(canvas.width - 40, state.player.x));
+      state.player.y = Math.max(40, Math.min(canvas.height - 40, state.player.y));
+    };
+
+    const updateEntities = (timestamp) => {
+      state.stars.forEach((star) => {
+        star.x -= star.s;
+        if (star.x < 0) {
+          star.x = canvas.width;
+          star.y = Math.random() * canvas.height;
+        }
+      });
+
+      state.bullets.forEach((bullet) => {
+        bullet.x += bullet.speed;
+      });
+      state.bullets = state.bullets.filter((bullet) => bullet.x < canvas.width + 20);
+
+      if (timestamp - state.lastSpawn > 900) {
+        state.lastSpawn = timestamp;
+        spawnEnemy();
+      }
+
+      state.enemies.forEach((enemy) => {
+        enemy.x -= enemy.speed;
+      });
+      state.enemies = state.enemies.filter((enemy) => enemy.x > -enemy.radius);
+    };
+
+    const checkCollisions = () => {
+      state.enemies.forEach((enemy, enemyIndex) => {
+        const dx = enemy.x - state.player.x;
+        const dy = enemy.y - state.player.y;
+        if (Math.hypot(dx, dy) < enemy.radius + state.player.radius) {
+          state.life -= 1;
+          state.enemies.splice(enemyIndex, 1);
+          if (state.life <= 0) {
+            state.playing = false;
+            statusText.textContent = "GAME OVER - STARTで再出撃";
+            state.best = Math.max(state.best, state.score);
+            localStorage.setItem("cosmoBest", String(state.best));
+          }
+        }
+      });
+
+      state.bullets.forEach((bullet, bulletIndex) => {
+        state.enemies.forEach((enemy, enemyIndex) => {
+          const dx = enemy.x - bullet.x;
+          const dy = enemy.y - bullet.y;
+          if (Math.hypot(dx, dy) < enemy.radius + bullet.radius) {
+            state.bullets.splice(bulletIndex, 1);
+            state.enemies.splice(enemyIndex, 1);
+            state.score += 50;
+          }
+        });
+      });
+
+      updateHud();
+    };
+
+    const drawScene = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#0b0f1f";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "rgba(255,255,255,0.7)";
+      state.stars.forEach((star) => {
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.save();
+      ctx.translate(state.player.x, state.player.y);
+      ctx.fillStyle = "#7dd3fc";
+      ctx.beginPath();
+      ctx.moveTo(-16, -12);
+      ctx.lineTo(20, 0);
+      ctx.lineTo(-16, 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = "#facc15";
+      state.bullets.forEach((bullet) => {
+        ctx.beginPath();
+        ctx.arc(bullet.x, bullet.y, bullet.radius, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = "#f87171";
+      state.enemies.forEach((enemy) => {
+        ctx.beginPath();
+        ctx.arc(enemy.x, enemy.y, enemy.radius, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    };
+
+    const gameLoop = (timestamp) => {
+      if (!state.playing || state.paused) {
+        drawScene();
+        requestAnimationFrame(gameLoop);
+        return;
+      }
+
+      handleInput(timestamp);
+      updateEntities(timestamp);
+      checkCollisions();
+      drawScene();
+
+      requestAnimationFrame(gameLoop);
+    };
+
+    const startGame = () => {
+      state.playing = true;
+      state.paused = false;
+      statusText.textContent = "出撃中...";
+      resetGame();
+    };
+
+    const togglePause = () => {
+      if (!state.playing) {
+        return;
+      }
+      state.paused = !state.paused;
+      statusText.textContent = state.paused ? "PAUSE中" : "出撃中...";
+    };
+
+    window.addEventListener("keydown", (event) => {
+      keys.add(event.key);
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(event.key)) {
+        event.preventDefault();
+      }
+    });
+
+    window.addEventListener("keyup", (event) => {
+      keys.delete(event.key);
+    });
+
+    startButton.addEventListener("click", startGame);
+    pauseButton.addEventListener("click", togglePause);
+
+    createStarfield();
+    updateHud();
+    drawScene();
+    requestAnimationFrame(gameLoop);
+  </script>
 </body>
 </html>
